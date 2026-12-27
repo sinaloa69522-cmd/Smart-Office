@@ -20,7 +20,7 @@ const SO={cur:null};
 function toast(msg,ms=3200){$('.toast')?.remove();const t=el('<div class="toast" role="status"></div>');t.textContent=msg;document.body.append(t);setTimeout(()=>t.remove(),ms)}
 function menu(at,items){closeMenu();const m=el('<div class="menu" role="menu"></div>');
  for(const it of items){if(!it)continue;if(it==='-'){m.append(document.createElement('hr'));continue}
-  const b=el(`<button role="menuitem">${it.ic?ic(it.ic):''}${it.dot?`<i class="dot" style="background:${it.dot}"></i>`:''}<span></span></button>`);b.lastElementChild.textContent=it.t;
+  const b=el(`<button role="menuitem">${it.ic?ic(it.ic):''}${it.dot?`<i class="dot" style="background:${it.dot}"></i>`:''}<span></span>${it.k?`<kbd>${esc(it.k)}</kbd>`:''}</button>`);$('span',b).textContent=it.t;
   b.onmousedown=e=>e.preventDefault();b.onclick=()=>{closeMenu();it.fn()};m.append(b)}
  document.body.append(m);const r=at.getBoundingClientRect?at.getBoundingClientRect():{left:at.x,right:at.x,bottom:at.y,top:at.y};
  let x=r.left,y=r.bottom+4;if(x+m.offsetWidth>innerWidth-8)x=innerWidth-8-m.offsetWidth;if(y+m.offsetHeight>innerHeight-8)y=Math.max(8,innerHeight-8-m.offsetHeight);
@@ -79,7 +79,7 @@ const Store={metas:new Map,db:null,mem:new Map,cloud:null,uid:null,cloudState:'w
   if(this.db){await this.rq('body','put',s,m.id)}else this.mem.set(m.id,s);await this.putMeta(m);this.push(m.id);this.emit();return m},
  async touch(id,ch,bump=true){const m={...this.metas.get(id),...ch,dirty:1};if(bump)m.updated=Date.now();await this.putMeta(m);this.push(id);this.emit();return m},
  async create(kind,name,body){return this.save({id:uid(),kind,name,created:Date.now()},body)},
- async purge(id){const m={...this.metas.get(id),gone:1,dirty:1,updated:Date.now()};await this.putMeta(m);if(this.db)await this.rq('body','delete',id);this.mem.delete(id);this.push(id);this.emit()},
+ async purge(id){if(this.db)for(const k of['v:','h:'])await this.rq('body','delete',k+id).catch(()=>{});const m={...this.metas.get(id),gone:1,dirty:1,updated:Date.now()};await this.putMeta(m);if(this.db)await this.rq('body','delete',id);this.mem.delete(id);this.push(id);this.emit()},
  // nube: data/users/<yo>/<archivo> con el contenido en partes de hasta 60 000 caracteres
  col(){return this.cloud.collection('data/users/'+this.uid)},
  async connect(){const[db,user]=await Promise.all([useCap('db'),useCap('user')]);this.uid=db&&user?await user.id().catch(()=>null):null;if(!db||!this.uid){this.cloudState='off';this.emit();return}
@@ -131,21 +131,21 @@ function ribbon(tabs,color){const r=el(`<div class="rib" style="--c:${color}"><d
 /* ---------- marco del editor ---------- */
 async function openFile(id){if(SO.opening)return;SO.opening=true;try{await openFile1(id)}finally{SO.opening=false}}
 async function openFile1(id){await closeCur();const meta=Store.metas.get(id);if(!meta||meta.gone){location.hash='';return showHome()}
- const K=KINDS[meta.kind];let body;try{body=await Store.getBody(id)}catch(e){toast(e.message);location.hash='';return showHome()}
+ const K=KINDS[meta.kind];let body,first;try{body=await Store.getBody(id);first=JSON.stringify(body)}catch(e){toast(e.message);location.hash='';return showHome()}
  const hash='f-'+id;if(location.hash!=='#'+hash){SO.skip=1;location.hash=hash}
- const root=el(`<div class="ed"><header class="bar" style="background:${K.color}"><button class="ib" aria-label="Volver al inicio" title="Inicio">${ic('back')}</button><input class="nm" id="fileName" aria-label="Nombre del archivo" autocomplete="off"><span class="st" role="status"></span><button class="btn dl">${ic('down')}<span>Descargar</span></button><claude-share></claude-share><button class="ib mo" aria-label="Más opciones">${ic('more')}</button></header><div class="host" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>`);
+ const root=el(`<div class="ed"><header class="bar" style="background:${K.color}"><button class="ib" aria-label="Volver al inicio" title="Inicio">${ic('back')}</button><button class="fm" aria-haspopup="menu" title="Archivo">${ic('folder')}<span>Archivo</span></button><input class="nm" id="fileName" aria-label="Nombre del archivo" autocomplete="off"><span class="st" role="status"></span><button class="ib sv" aria-label="Guardar" title="Guardar (Ctrl+S)">${ic('disk')}</button><button class="ib pr" aria-label="Imprimir" title="Imprimir (Ctrl+P)">${ic('print')}</button><button class="btn dl">${ic('down')}<span>Descargar</span></button><claude-share></claude-share></header><div class="host" style="flex:1;display:flex;flex-direction:column;min-height:0"></div></div>`);
  $('#app').replaceChildren(root);document.title=meta.name+' · Smart Office';const nm=$('.nm',root),st=$('.st',root);nm.value=meta.name;
- const cur=SO.cur={meta,ed:null,edited:false,root,
+ const cur=SO.cur={meta,ed:null,edited:false,root,link:null,name:()=>nm.value.trim()||meta.name,
   setStatus(){st.textContent=Store.status(meta.id)},
   save:debounce(()=>cur.flush(),900),
-  async flush(){cur.save.cancel();if(!cur.edited)return;cur.edited=false;try{Object.assign(cur.meta,await Store.save(Store.metas.get(meta.id),cur.ed.getBody()))}catch(e){cur.edited=true;st.textContent='No se pudo guardar: descarga una copia';return}cur.setStatus()},
+  async flush(){cur.save.cancel();if(!cur.edited)return;cur.edited=false;try{const s=JSON.stringify(cur.ed.getBody());Object.assign(cur.meta,await Store.save(Store.metas.get(meta.id),s));FileMenu.autosnap(id,s)}catch(e){cur.edited=true;st.textContent='No se pudo guardar: descarga una copia';return}cur.setStatus()},
   changed(){cur.edited=true;st.textContent='Guardando…';cur.save()},
   async remoteChange(){if(cur.edited){return}toast('Se actualizó desde otro equipo');cur.ed?.destroy?.();SO.cur=null;openFile(id)}};
- nm.onchange=async()=>{const v=nm.value.trim()||meta.name;nm.value=v;await cur.flush();await Store.touch(id,{name:v});document.title=v+' · Smart Office'};nm.onkeydown=e=>{if(e.key==='Enter')nm.blur()};
+ nm.onchange=()=>cur.renaming=(async()=>{const v=nm.value.trim()||meta.name;nm.value=v;await cur.flush();await Store.touch(id,{name:v});document.title=v+' · Smart Office'})();nm.onkeydown=e=>{if(e.key==='Enter')nm.blur()};
  $('.ib',root).onclick=()=>goHome();
  $('.dl',root).onclick=e=>{nm.blur();menu(e.currentTarget,cur.ed.exports.map(x=>({t:x.t,ic:x.ic||K.icon,fn:()=>runExport(x)})))};
- $('.mo',root).onclick=e=>menu(e.currentTarget,[{t:'Duplicar',ic:'copy',fn:async()=>{await cur.flush();const m=await Store.create(meta.kind,nm.value+' (copia)',cur.ed.getBody());openFile(m.id)}},{t:'Mover a la papelera',ic:'trash',fn:async()=>{await cur.flush();await Store.touch(id,{trash:1});goHome();toast('Está en la papelera')}}]);
- cur.ed=K.mount($('.host',root),body,{changed:cur.changed,name:()=>nm.value||'Sin título',meta});cur.setStatus()}
+ $('.fm',root).onclick=e=>{nm.blur();FileMenu.open(e.currentTarget)};$('.sv',root).onclick=()=>FileMenu.save();$('.pr',root).onclick=()=>FileMenu.print();
+ cur.ed=K.mount($('.host',root),body,{changed:cur.changed,name:()=>nm.value||'Sin título',meta});cur.setStatus();FileMenu.loadLink(cur);FileMenu.snapshot(id,first)}
 async function runExport(x){toast('Preparando el archivo…',20000);try{const r=await x.fn();$('.toast')?.remove();if(r)await download(r.name,r.data)}catch(e){console.error(e);toast(e.message?.startsWith('No se')?e.message:'No se pudo crear el archivo: '+(e.message||e))}}
 async function closeCur(){const c=SO.cur;if(!c)return;await c.flush();c.ed?.destroy?.();SO.cur=null}
 async function goHome(){await closeCur();if(location.hash){SO.skip=1;history.replaceState(null,'',location.pathname+location.search+'#inicio')}showHome()}

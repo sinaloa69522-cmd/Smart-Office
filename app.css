@@ -235,3 +235,10 @@ h2{font-size:19px;margin:0 0 12px}
 .stg:focus-visible,.gs:focus-visible{outline:0}
 @media(min-width:601px) and (max-width:1360px){.app .pic{width:86px;height:86px}.app{height:178px}}
 @media(min-width:1000px) and (max-width:1360px){.top{flex-wrap:nowrap}.top h1{white-space:nowrap}.top .find{flex:1 1 120px;min-width:0;width:auto}.top .btn{flex:none}}
+.fm{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:5px 12px;color:inherit;font-weight:700;border-radius:8px}.fm:hover{background:#ffffff2e}
+.menu kbd{margin-inline-start:auto;padding-inline-start:22px;font:inherit;font-size:13px;color:var(--mut)}
+.vers{list-style:none;margin:0;padding:0;max-height:46vh;overflow:auto}.vers li{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.vers span{flex:1}
+.props th{width:40%;font-weight:600}
+#printFrame{position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none}
+@media(max-width:900px){.bar .sv,.bar .pr{display:none}}
+@media(max-width:600px){.fm{padding:5px 8px}.fm span{display:none}.vers li{flex-wrap:wrap}.vers span{flex:1 1 100%}}

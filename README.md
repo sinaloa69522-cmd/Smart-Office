@@ -26,6 +26,8 @@ La app publicada está en https://sinaloa69522-cmd.github.io/Smart-Office/. El b
 
 En el navegador de cada persona (IndexedDB). Fuera de claude.ai no hay copia en la nube, así que conviene usar el botón **Respaldo**.
 
+En Chrome y Edge de escritorio, **Archivo, Guardar como** también crea un archivo en la carpeta que elijas, y desde entonces **Guardar** lo actualiza. Las versiones anteriores se guardan solo en ese navegador.
+
 ## Código
 
 | Archivo | Contenido |
@@ -36,6 +38,7 @@ En el navegador de cada persona (IndexedDB). Fuera de claude.ai no hay copia en 
 | `js/formula.js` | Motor de fórmulas |
 | `js/charts.js` | Gráficos |
 | `js/io.js` | Abrir y guardar archivos de Office y PDF |
+| `js/file.js` | Menú Archivo: guardar, versiones, imprimir y compartir |
 | `js/install.js`, `sw.js`, `manifest.webmanifest`, `iconos/` | Instalación y uso sin internet |
 | `js/lib/` | Bibliotecas de terceros |
 
