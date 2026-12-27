@@ -37,6 +37,7 @@ En Chrome y Edge de escritorio, **Archivo, Guardar como** también crea un archi
 | `js/rich.js` | Editor de texto compartido |
 | `js/docs.js`, `js/sheets.js`, `js/slides.js`, `js/notes.js`, `js/agenda.js` | Cada aplicación |
 | `js/pdf.js` | Visor de PDF |
+| `js/docs-mas.js`, `js/sheets-mas.js`, `js/slides-mas.js` | Herramientas avanzadas de cada aplicación |
 | `js/formula.js` | Motor de fórmulas |
 | `js/charts.js` | Gráficos |
 | `js/io.js` | Abrir y guardar archivos de Office y PDF |
@@ -46,7 +47,7 @@ En Chrome y Edge de escritorio, **Archivo, Guardar como** también crea un archi
 
 ## Lo que falta
 
-Correo, edición simultánea, control de cambios, macros, tablas dinámicas y bases de datos. Los gráficos de una hoja no se incluyen al guardar en `.xlsx`.
+Correo, edición simultánea, macros, bases de datos, ecuaciones, columnas de periódico y complementos. Al guardar en formatos de Office no se incluyen los gráficos ni los minigráficos de una hoja, el formato condicional, la marca de agua de un documento ni las animaciones de una presentación.
 
 ## Bibliotecas de terceros
 

@@ -25,7 +25,7 @@ function parse(src){let a=asts.get(src);if(a)return a;const t=lex(src).filter(x=
   if(x.k==='cols'){const[a,b]=x.x.replace(/\$/g,'').split(':').map(colI);return{rng:[0,Math.min(a,b),1/0,Math.max(a,b)],sh}}if(x.k==='rows'){const[a,b]=x.x.replace(/\$/g,'').split(':').map(n=>n-1);return{rng:[Math.min(a,b),0,Math.max(a,b),1/0],sh}}if(x.k==='err')return{v:ER.ref};bad()};
  const prim=()=>{const x=P();if(!x)bad();if(x.k==='num'){i++;return{v:+x.x}}if(x.k==='str'){i++;return{v:x.x.slice(1,-1).replace(/""/g,'"')}}if(x.k==='err'){i++;return{v:/N/.test(x.x)?ER.na:ER.ref}}if(x.k==='sheet'){i++;return refAt(shName(x.x))}
   if(x.k==='ref'||x.k==='cols'||x.k==='rows')return refAt();
-  if(x.k==='id'){i++;const n=norm(x.x);if(op('(')){const g=[];if(!op(')')){for(;;){if(P()?.k==='op'&&/^[,;)]$/.test(P().x))g.push({v:null,mis:1});else g.push(cmp());if(op(',')||op(';'))continue;if(op(')'))break;bad()}}return{f:n,g}}if(/^(TRUE|VERDADERO)$/.test(n))return{v:true};if(/^(FALSE|FALSO)$/.test(n))return{v:false};bad()}
+  if(x.k==='id'){i++;const n=norm(x.x);if(op('(')){const g=[];if(!op(')')){for(;;){if(P()?.k==='op'&&/^[,;)]$/.test(P().x))g.push({v:null,mis:1});else g.push(cmp());if(op(',')||op(';'))continue;if(op(')'))break;bad()}}return{f:n,g}}if(/^(TRUE|VERDADERO)$/.test(n))return{v:true};if(/^(FALSE|FALSO)$/.test(n))return{v:false};return{nm:n}}
   if(op('(')){const v=cmp();if(!op(')'))bad();return v}
   if(op('{')){const rows=[[]];for(;;){rows.at(-1).push(cmp());if(op(','))continue;if(op(';')){rows.push([]);continue}if(op('}'))break;bad()}return{arr:rows}}bad()};
  a=cmp();if(i<t.length)bad();if(asts.size>20000)asts.clear();asts.set(src,a);return a}
@@ -106,7 +106,7 @@ class Book{constructor(sheets){this.sheets=sheets;this.val=new Map}
   this.val.set(k,v);return v}
  range(s,[r0,c0,r1,c1]){const d=this.dim(s);if(r1===1/0)r1=Math.max(r0,d[0]);if(c1===1/0)c1=Math.max(c0,d[1]);const o=[];const R=Math.min(r1,Math.max(r0,d[0]));for(let r=r0;r<=R;r++){const w=[];for(let c=c0;c<=c1;c++)w.push(this.get(s,r,c));o.push(w)}
   if(r1>R&&r1-r0<3000){const w=Array(c1-c0+1).fill(null);for(let r=R+1;r<=r1;r++)o.push(w)}return o}
- ev(n,s,r,c){if('v'in n){if(isE(n.v))throw n.v;return n.v}const S=n.sh===undefined?s:this.sheet(n.sh);
+ ev(n,s,r,c){if('v'in n){if(isE(n.v))throw n.v;return n.v}if(n.nm){const f=this.nameRef?.(n.nm);if(!f)throw ER.name;return this.ev(parse(f),s,r,c)}const S=n.sh===undefined?s:this.sheet(n.sh);
   if(n.ref){if(!S)throw ER.ref;return this.get(S,...n.ref)}if(n.rng){if(!S)throw ER.ref;return this.range(S,n.rng)}if(n.arr)return n.arr.map(w=>w.map(x=>this.ev(x,s,r,c)));
   if(n.f){const f=ES[n.f]||n.f,g=n.g,e=i=>g[i]?this.ev(g[i],s,r,c):undefined,safe=x=>{try{return this.ev(x,s,r,c)}catch(z){if(isE(z))return z;throw z}};
    if(f==='IF'){const q=e(0);if(isE(one(q)))throw one(q);if(Array.isArray(q)&&(q.length>1||q[0].length>1)){const a=arr(e(1)),b=g[2]?arr(e(2)):[[false]];const at=(m,i,j)=>m[m.length===1?0:i]?.[m[0].length===1?0:j];return q.map((w,i)=>w.map((x,j)=>bool(x)?at(a,i,j):at(b,i,j)))}return bool(q)?(g[1]?e(1):true):g[2]?e(2):false}
@@ -134,7 +134,7 @@ const shift=(f,dr,dc)=>mapRefs(f,q=>{if(q.sheet!==undefined)return;const m=p=>{c
 const insdel=(f,ax,i,n,here,name)=>mapRefs(f,q=>{if(q.sheet!==undefined)return;const mine=q.sh===undefined?here:q.sh.toLowerCase()===name.toLowerCase();if(!mine)return q.ref||q.rng;const m=(p,end)=>{const v=p[ax];if(n>0)return v>=i?{...p,[ax]:v+n}:p;if(v<i)return p;if(v>=i-n)return{...p,[ax]:v+n};return end===undefined?null:{...p,[ax]:end?i-1:i}};if(q.ref)return m(q.ref);const[a,b]=q.rng;if(n<0&&a[ax]>=i&&b[ax]<i-n)return null;return[m(a,0),m(b,1)]});
 const rename=(f,a,b)=>mapRefs(f,q=>q.sheet!==undefined?(q.sheet.toLowerCase()===a.toLowerCase()?b:undefined):q.ref||q.rng);
 // a inglés y con comas, para guardar en .xlsx
-const toEn=f=>{let t;try{t=lex(f.slice(1))}catch{return f.slice(1)}let d=0;return t.map((x,i)=>{if(x.x==='{')d++;if(x.x==='}')d--;if(x.k==='id'){const n=norm(x.x);const e=ES[n]||n;return/^(XLOOKUP|TEXTJOIN|IFS|SWITCH|MAXIFS|MINIFS|CONCAT|UNIQUE|SORT|FILTER|SEQUENCE)$/.test(e)&&t[i+1]?.x==='('?'_xlfn.'+e:e}return x.x===';'&&!d?',':x.x}).join('')};
+const toEn=f=>{let t;try{t=lex(f.slice(1))}catch{return f.slice(1)}let d=0;return t.map((x,i)=>{if(x.x==='{')d++;if(x.x==='}')d--;if(x.k==='id'&&t[i+1]?.x!=='('&&!/^(TRUE|FALSE|VERDADERO|FALSO)$/.test(norm(x.x)))return x.x;if(x.k==='id'){const n=norm(x.x);const e=ES[n]||({VERDADERO:'TRUE',FALSO:'FALSE'}[n])||n;return/^(XLOOKUP|TEXTJOIN|IFS|SWITCH|MAXIFS|MINIFS|CONCAT|UNIQUE|SORT|FILTER|SEQUENCE)$/.test(e)&&t[i+1]?.x==='('?'_xlfn.'+e:e}return x.x===';'&&!d?',':x.x}).join('')};
 const names=[...new Set([...Object.keys(ES),...Object.keys(F)])].sort();
 return{Book,ER,isE,colN,colI,a1,parse,lex,pref,parseIn,shift,insdel,rename,toEn,quote,textF,toD,cmpV,names,ES,HELP,F,norm,str}})();
 if(typeof module!=='undefined')module.exports=FX;

@@ -11,7 +11,7 @@ const isoDay=(d=new Date)=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.ge
 const fromIso=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const fmtDay=(d,o={day:'numeric',month:'long',year:'numeric'})=>d.toLocaleDateString('es-MX',o);
 const ago=t=>{const s=(Date.now()-t)/1000;if(s<60)return'Ahora mismo';if(s<3600)return`Hace ${s/60|0} min`;if(s<86400&&isoDay(new Date(t))===isoDay())return`Hoy, ${new Date(t).toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})}`;return fmtDay(new Date(t),{day:'numeric',month:'short',year:'numeric'})};
-const cleanHtml=h=>DOMPurify.sanitize(h,{FORBID_TAGS:['style','form','input','button','textarea','select','iframe','video','audio','svg','math'],FORBID_ATTR:['id','name'],ADD_ATTR:['target'],ALLOWED_URI_REGEXP:/^(?:https?:|mailto:|tel:|#|data:image\/(?:png|jpe?g|gif|webp);)/i});
+const cleanHtml=h=>DOMPurify.sanitize(h,{FORBID_TAGS:['style','form','input','button','textarea','select','iframe','video','audio','svg','math'],FORBID_ATTR:['id','name'],ADD_ATTR:['target'],ADD_URI_SAFE_ATTR:['colspan','rowspan','width','height','start','value','align','valign','dir','lang'],ALLOWED_URI_REGEXP:/^(?:https?:|mailto:|tel:|#|data:image\/(?:png|jpe?g|gif|webp);)/i});
 
 const KINDS={};          // cada editor se registra aquí
 const SO={cur:null};
