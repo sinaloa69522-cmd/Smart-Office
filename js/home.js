@@ -13,12 +13,12 @@ async function importFiles(fs){let last;for(const f of fs){toast('Abriendo '+f.n
  $('.toast')?.remove();if(last?.id)openFile(last.id);else if(last)renderHome()}
 window.showHome=()=>{document.title='Smart Office';$('#app').innerHTML=`<div class="home"><nav class="rail" aria-label="Secciones"><div class="brand"><i>${ic('layout')}</i><span>Smart Office</span></div>
 <button data-f="all">${ic('home')}<span>Inicio</span></button>${['docs','sheets','slides','notes'].map(k=>`<button data-f="${k}">${ic(k)}<span>${KINDS[k].plural}</span></button>`).join('')}<button data-ag>${ic('agenda')}<span>Agenda</span></button><div class="sp"></div>
-<button data-in hidden>${ic('down')}<span>Instalar</span></button><button data-bk>${ic('save')}<span>Respaldo</span></button><button data-f="trash">${ic('trash')}<span>Papelera</span></button></nav>
-<main class="main"><div class="top"><h1></h1><input type="search" id="findFiles" class="find" placeholder="Buscar archivos" aria-label="Buscar archivos"><button class="btn key" data-open>${ic('open')}Abrir archivo</button><claude-share></claude-share></div><div class="mid"></div><h2 class="lh"></h2><div class="ls"></div><p class="cs" style="color:var(--mut);font-size:14px;margin-top:18px"></p></main></div>`;
+<button data-bk>${ic('save')}<span>Respaldo</span></button><button data-f="trash">${ic('trash')}<span>Papelera</span></button></nav>
+<main class="main"><div class="top"><h1></h1><input type="search" id="findFiles" class="find" placeholder="Buscar archivos" aria-label="Buscar archivos"><button class="btn pri" data-install hidden>${ic('down')}Instalar app</button><button class="btn key" data-open>${ic('open')}Abrir archivo</button><claude-share></claude-share></div><div class="mid"></div><h2 class="lh"></h2><div class="ls"></div><p class="cs" style="color:var(--mut);font-size:14px;margin-top:18px"></p></main></div>`;
  const R=$('.home');$('#findFiles').value=q;$('#findFiles').oninput=e=>{q=e.target.value;renderList()};$('[data-open]').onclick=async()=>importFiles(await pickFile(ACC,true));
  $$('[data-f]',R).forEach(b=>b.onclick=()=>{filt=b.dataset.f;renderHome()});$('[data-ag]').onclick=openAgenda;
  $('[data-bk]').onclick=e=>menu(e.currentTarget,[{t:'Descargar respaldo de todo',ic:'down',fn:backup},{t:'Restaurar un respaldo',ic:'restore',fn:async()=>{const f=await pickFile('.json');if(f)importFiles([f])}}]);
- useCap('desktop').then(async d=>{if(!d?.install)return;const s=await d.install.state().catch(()=>null),b=$('[data-in]');if(s==='available'&&b){b.hidden=false;b.onclick=()=>d.install.request().catch(()=>{})}});
+ $('[data-install]').onclick=()=>Install.run();Install.buttons();
  R.ondragover=e=>{e.preventDefault();R.classList.add('drop')};R.ondragleave=e=>{if(!R.contains(e.relatedTarget))R.classList.remove('drop')};R.ondrop=e=>{e.preventDefault();R.classList.remove('drop');if(e.dataTransfer.files.length)importFiles([...e.dataTransfer.files])};
  renderHome()};
 function renderHome(){const h=$('.home');if(!h)return;$$('[data-f]',h).forEach(b=>b.setAttribute('aria-current',b.dataset.f===filt));

@@ -20,6 +20,8 @@ npx serve .
 
 y abre la dirección que aparece. También funciona en GitHub Pages.
 
+La app publicada está en https://sinaloa69522-cmd.github.io/Smart-Office/. El botón **Instalar app** la agrega al equipo o al celular, y después de la primera visita también abre sin internet.
+
 ## Dónde se guardan los archivos
 
 En el navegador de cada persona (IndexedDB). Fuera de claude.ai no hay copia en la nube, así que conviene usar el botón **Respaldo**.
@@ -34,6 +36,7 @@ En el navegador de cada persona (IndexedDB). Fuera de claude.ai no hay copia en 
 | `js/formula.js` | Motor de fórmulas |
 | `js/charts.js` | Gráficos |
 | `js/io.js` | Abrir y guardar archivos de Office y PDF |
+| `js/install.js`, `sw.js`, `manifest.webmanifest`, `iconos/` | Instalación y uso sin internet |
 | `js/lib/` | Bibliotecas de terceros |
 
 ## Lo que falta
