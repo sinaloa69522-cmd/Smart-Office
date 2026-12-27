@@ -234,3 +234,4 @@ h2{font-size:19px;margin:0 0 12px}
 ::highlight(buscar){background:#ffd84a;color:#111}
 .stg:focus-visible,.gs:focus-visible{outline:0}
 @media(min-width:601px) and (max-width:1360px){.app .pic{width:86px;height:86px}.app{height:178px}}
+@media(min-width:1000px) and (max-width:1360px){.top{flex-wrap:nowrap}.top h1{white-space:nowrap}.top .find{flex:1 1 120px;min-width:0;width:auto}.top .btn{flex:none}}
