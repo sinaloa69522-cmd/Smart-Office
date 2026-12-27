@@ -1,0 +1,45 @@
+# Smart Office
+
+Suite de oficina en español que funciona en el navegador.
+
+- **Documentos**: texto con estilos, tablas, imágenes y plantillas. Abre y guarda `.docx`.
+- **Hojas de cálculo**: fórmulas en español o inglés, gráficos, filtros y formato condicional. Abre y guarda `.xlsx` y `.csv`.
+- **Presentaciones**: temas, formas, gráficos, transiciones y modo de presentación. Abre y guarda `.pptx`.
+- **Notas**: cuadernos con secciones y páginas.
+- **Agenda**: calendario, tareas y contactos.
+
+Todo se puede descargar también en PDF, excepto la agenda, que se descarga en `.ics` y `.csv`.
+
+## Cómo abrirla
+
+No necesita instalación ni compilación. Sirve la carpeta con cualquier servidor web, por ejemplo:
+
+```
+npx serve .
+```
+
+y abre la dirección que aparece. También funciona en GitHub Pages.
+
+## Dónde se guardan los archivos
+
+En el navegador de cada persona (IndexedDB). Fuera de claude.ai no hay copia en la nube, así que conviene usar el botón **Respaldo**.
+
+## Código
+
+| Archivo | Contenido |
+| --- | --- |
+| `js/core.js` | Guardado, ventanas y marco de los editores |
+| `js/rich.js` | Editor de texto compartido |
+| `js/docs.js`, `js/sheets.js`, `js/slides.js`, `js/notes.js`, `js/agenda.js` | Cada aplicación |
+| `js/formula.js` | Motor de fórmulas |
+| `js/charts.js` | Gráficos |
+| `js/io.js` | Abrir y guardar archivos de Office y PDF |
+| `js/lib/` | Bibliotecas de terceros |
+
+## Lo que falta
+
+Correo, edición simultánea, control de cambios, macros, tablas dinámicas y bases de datos. Los gráficos de una hoja no se incluyen al guardar en `.xlsx`.
+
+## Bibliotecas de terceros
+
+DOMPurify 3.5.0, JSZip 3.10.1, xlsx-js-style 1.2.0, docx 9.5.1, mammoth 1.9.1, PptxGenJS 3.12.0, pdfmake 0.2.20, html-to-pdfmake 2.5.28, iconos Lucide 0.460.0 y tipografías Liberation (SIL OFL 1.1). Sus licencias están en `licencias/`.
