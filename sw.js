@@ -1,8 +1,8 @@
 // Permite abrir Smart Office sin internet. Con conexión siempre se usa la versión más reciente.
-const CACHE = 'smart-office-v2';
+const CACHE = 'smart-office-v3';
 const FILES = ['./', 'app.css', 'manifest.webmanifest', 'iconos/icono-192.png', 'iconos/icono-512.png',
-  ...['icons', 'core', 'rich', 'charts', 'formula', 'docs', 'sheets', 'slides', 'notes', 'agenda', 'io', 'home', 'file', 'install', 'pdf-fonts',
-    'lib/purify', 'lib/jszip', 'lib/xlsx', 'lib/docx', 'lib/mammoth', 'lib/pptxgen', 'lib/pdfmake', 'lib/html-to-pdfmake'].map(f => `js/${f}.js`)];
+  ...['icons', 'core', 'rich', 'charts', 'formula', 'docs', 'sheets', 'slides', 'notes', 'agenda', 'io', 'home', 'pdf', 'file', 'install', 'pdf-fonts',
+    'lib/purify', 'lib/jszip', 'lib/xlsx', 'lib/docx', 'lib/mammoth', 'lib/pptxgen', 'lib/pdfmake', 'lib/html-to-pdfmake', 'lib/pdfjs', 'lib/pdfjs-worker'].map(f => `js/${f}.js`)];
 
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));

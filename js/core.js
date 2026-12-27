@@ -45,7 +45,7 @@ function dialog({title,html='',ok='Aceptar',cancel='Cancelar',danger,wide,extra,
  const first=$('.dbody input,.dbody select,.dbody textarea',f)||$('.ft .btn:last-child',f);first?.focus();first?.select?.()})}
 const askText=async(title,label,val='')=>{const v=await dialog({title,html:`<label>${esc(label)}<input name="v" id="askV" value="${esc(val)}" autocomplete="off"></label>`});return v?v.v.trim():null};
 const confirmBox=(title,text,ok='Eliminar')=>dialog({title,html:`<p>${esc(text)}</p>`,ok,danger:true});
-const pickFile=(accept,multi)=>new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept=accept;i.multiple=!!multi;i.onchange=()=>r(multi?[...i.files]:i.files[0]);i.click()});
+const pickFile=(accept,multi)=>new Promise(r=>{const i=document.createElement('input');i.type='file';i.accept=accept;i.multiple=!!multi;i.hidden=true;i.oncancel=()=>i.remove();i.onchange=()=>{const f=[...i.files];i.remove();r(multi?f:f[0])};document.body.append(i);i.click()});
 // Imágenes: se reducen para que los archivos sigan siendo ligeros
 async function readImage(file,max=1400){const url=URL.createObjectURL(file);try{const im=await new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(Error('No se pudo leer la imagen.'));i.src=url});
  const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,im.naturalWidth*k|0);c.height=Math.max(1,im.naturalHeight*k|0);const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);

@@ -6,6 +6,7 @@ Suite de oficina en español que funciona en el navegador.
 - **Hojas de cálculo**: fórmulas en español o inglés, gráficos, filtros y formato condicional. Abre y guarda `.xlsx` y `.csv`.
 - **Presentaciones**: temas, formas, gráficos, transiciones y modo de presentación. Abre y guarda `.pptx`.
 - **Notas**: cuadernos con secciones y páginas.
+- **PDF**: visor con búsqueda, copia de texto, impresión y conversión a documento editable.
 - **Agenda**: calendario, tareas y contactos.
 
 Todo se puede descargar también en PDF, excepto la agenda, que se descarga en `.ics` y `.csv`.
@@ -35,6 +36,7 @@ En Chrome y Edge de escritorio, **Archivo, Guardar como** también crea un archi
 | `js/core.js` | Guardado, ventanas y marco de los editores |
 | `js/rich.js` | Editor de texto compartido |
 | `js/docs.js`, `js/sheets.js`, `js/slides.js`, `js/notes.js`, `js/agenda.js` | Cada aplicación |
+| `js/pdf.js` | Visor de PDF |
 | `js/formula.js` | Motor de fórmulas |
 | `js/charts.js` | Gráficos |
 | `js/io.js` | Abrir y guardar archivos de Office y PDF |
@@ -48,4 +50,4 @@ Correo, edición simultánea, control de cambios, macros, tablas dinámicas y ba
 
 ## Bibliotecas de terceros
 
-DOMPurify 3.5.0, JSZip 3.10.1, xlsx-js-style 1.2.0, docx 9.5.1, mammoth 1.9.1, PptxGenJS 3.12.0, pdfmake 0.2.20, html-to-pdfmake 2.5.28, iconos Lucide 0.460.0 y tipografías Liberation (SIL OFL 1.1). Sus licencias están en `licencias/`.
+DOMPurify 3.5.0, JSZip 3.10.1, xlsx-js-style 1.2.0, docx 9.5.1, mammoth 1.9.1, PptxGenJS 3.12.0, pdfmake 0.2.20, html-to-pdfmake 2.5.28, PDF.js 4.10.38 (Apache 2.0), iconos Lucide 0.460.0 y tipografías Liberation (SIL OFL 1.1). Sus licencias están en `licencias/`.

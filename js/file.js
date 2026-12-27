@@ -10,7 +10,7 @@ const FileMenu=(()=>{
 
  /* versiones */
  const MAXN=20,MAXC=8e6;let chain=Promise.resolve();const last={};
- const snapshot=(id,s)=>chain=chain.then(async()=>{if(!Store.db||!s||s.length>MAXC)return;const L=await local.get('v:'+id)||[];if(L[0]?.s===s){last[id]=Date.now();return}
+ const snapshot=(id,s)=>chain=chain.then(async()=>{if(Store.metas.get(id)?.kind==='pdf'||!Store.db||!s||s.length>MAXC)return;const L=await local.get('v:'+id)||[];if(L[0]?.s===s){last[id]=Date.now();return}
   L.unshift({t:Date.now(),s});while(L.length>MAXN||L.length>1&&L.reduce((a,v)=>a+v.s.length,0)>MAXC)L.pop();await local.put('v:'+id,L);last[id]=Date.now()}).catch(e=>console.warn(e));
  const autosnap=(id,s)=>{if(Date.now()-(last[id]||0)>6e5)snapshot(id,s)};
  async function versions(){const c=SO.cur;await c.flush();await chain;const id=c.meta.id,now=JSON.stringify(c.ed.getBody()),L=(await local.get('v:'+id)||[]).filter(v=>v.s!==now);let pick=null;
@@ -68,8 +68,8 @@ const FileMenu=(()=>{
   dialog({title:c.name(),ok:null,cancel:'Cerrar',html:`<table class="tbl props">${R.map(([a,b])=>`<tr><th>${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</table>`})}
 
  function open(at){const c=SO.cur,k=c.meta.kind,ag=k==='agenda',mac=/Mac|iPhone|iPad/.test(navigator.platform),K=s=>mac?s.replace('Ctrl','Cmd'):s;
-  menu(at,[!ag&&{t:'Nuevo',ic:'fnew',fn:async()=>{const T=KINDS[k];const m=await Store.create(k,T.untitled,T.templates[0].make());openFile(m.id)}},!ag&&{t:'Abrir…',ic:'open',k:K('Ctrl+O'),fn:()=>openFromDisk()},!ag&&'-',
-   {t:'Guardar',ic:'disk',k:K('Ctrl+S'),fn:save},{t:'Guardar como…',ic:'down',k:K('Ctrl+Mayús+S'),fn:saveAs},!ag&&{t:'Crear una copia',ic:'copy',fn:async()=>{await c.flush();const m=await Store.create(k,c.name()+' (copia)',c.ed.getBody());openFile(m.id)}},{t:'Versiones anteriores',ic:'history',fn:versions},'-',
+  menu(at,[!ag&&KINDS[k].templates.length>0&&{t:'Nuevo',ic:'fnew',fn:async()=>{const T=KINDS[k];const m=await Store.create(k,T.untitled,T.templates[0].make());openFile(m.id)}},!ag&&{t:'Abrir…',ic:'open',k:K('Ctrl+O'),fn:()=>openFromDisk()},!ag&&'-',
+   {t:'Guardar',ic:'disk',k:K('Ctrl+S'),fn:save},{t:'Guardar como…',ic:'down',k:K('Ctrl+Mayús+S'),fn:saveAs},!ag&&{t:'Crear una copia',ic:'copy',fn:async()=>{await c.flush();const m=await Store.create(k,c.name()+' (copia)',c.ed.getBody());openFile(m.id)}},k!=='pdf'&&{t:'Versiones anteriores',ic:'history',fn:versions},'-',
    {t:'Imprimir…',ic:'print',k:K('Ctrl+P'),fn:print},canShare()&&{t:'Compartir…',ic:'share',fn:share},'-',
    !ag&&{t:'Cambiar nombre',ic:'edit',fn:()=>{const n=$('.nm',c.root);n.focus();n.select()}},{t:'Propiedades',ic:'info',fn:props},!ag&&{t:'Mover a la papelera',ic:'trash',fn:async()=>{await c.flush();await Store.touch(c.meta.id,{trash:1});goHome();toast('Está en la papelera')}},{t:'Cerrar',ic:'x',fn:()=>goHome()}])}
 

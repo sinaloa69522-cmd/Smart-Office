@@ -8,12 +8,12 @@ const DESC={docs:'Cartas, informes, currículos',sheets:'Cálculos, tablas y gr�
 let filt='all',q='';
 let making=false;const newFile=async(kind,t)=>{if(making)return;making=true;try{const K=KINDS[kind],T=K.templates[t||0];const m=await Store.create(kind,t?T.name:K.untitled,T.make());await openFile(m.id)}finally{making=false}};
 const openAgenda=async()=>{if(making)return;making=true;try{let m=Store.metas.get('agenda');if(!m||m.gone)m=await Store.save({id:'agenda',kind:'agenda',name:'Agenda',created:Date.now()},{events:[],tasks:[],contacts:[]});await openFile('agenda')}finally{making=false}};
-const ACC='.docx,.xlsx,.xls,.xlsm,.ods,.csv,.tsv,.pptx,.txt,.md,.html,.htm,.json';
+const ACC='.pdf,.docx,.doc,.xlsx,.xls,.xlsm,.ods,.csv,.tsv,.pptx,.ppt,.txt,.md,.html,.htm,.json,.png,.jpg,.jpeg,.gif,.webp';
 async function importFiles(fs){let last;for(const f of fs){toast('Abriendo '+f.name+'…',20000);try{last=await importAny(f)}catch(e){console.error(e);$('.toast')?.remove();await dialog({title:'No se pudo abrir '+f.name,html:`<p>${esc(e.message||String(e))}</p>`,cancel:null});last=null}}
  $('.toast')?.remove();if(last?.id)openFile(last.id);else if(last)renderHome()}
 window.openFromDisk=async()=>importFiles(await pickFile(ACC,true));
 window.showHome=()=>{document.title='Smart Office';$('#app').innerHTML=`<div class="home"><nav class="rail" aria-label="Secciones"><div class="brand"><i>${ic('layout')}</i><span>Smart Office</span></div>
-<button data-f="all">${ic('home')}<span>Inicio</span></button>${['docs','sheets','slides','notes'].map(k=>`<button data-f="${k}">${ic(k)}<span>${KINDS[k].plural}</span></button>`).join('')}<button data-ag>${ic('agenda')}<span>Agenda</span></button><div class="sp"></div>
+<button data-f="all">${ic('home')}<span>Inicio</span></button>${['docs','sheets','slides','notes','pdf'].map(k=>`<button data-f="${k}">${ic(k)}<span>${KINDS[k].plural}</span></button>`).join('')}<button data-ag>${ic('agenda')}<span>Agenda</span></button><div class="sp"></div>
 <button data-bk>${ic('save')}<span>Respaldo</span></button><button data-f="trash">${ic('trash')}<span>Papelera</span></button></nav>
 <main class="main"><div class="top"><h1></h1><input type="search" id="findFiles" class="find" placeholder="Buscar archivos" aria-label="Buscar archivos"><button class="btn pri" data-install hidden>${ic('down')}Instalar app</button><button class="btn key" data-open>${ic('open')}Abrir archivo</button><claude-share></claude-share></div><div class="mid"></div><h2 class="lh"></h2><div class="ls"></div><p class="cs" style="color:var(--mut);font-size:14px;margin-top:18px"></p></main></div>`;
  const R=$('.home');$('#findFiles').value=q;$('#findFiles').oninput=e=>{q=e.target.value;renderList()};$('[data-open]').onclick=openFromDisk;
@@ -25,11 +25,11 @@ window.showHome=()=>{document.title='Smart Office';$('#app').innerHTML=`<div cla
 function renderHome(){const h=$('.home');if(!h)return;$$('[data-f]',h).forEach(b=>b.setAttribute('aria-current',b.dataset.f===filt));
  $('h1',h).textContent=filt==='all'?'¿Qué vas a crear?':filt==='trash'?'Papelera':KINDS[filt].plural;
  const mid=$('.mid',h),tp=(k,t,i)=>`<button data-k="${k}" data-t="${i}"><i class="dot" style="background:${KINDS[k].color}"></i>${esc(t.name)}</button>`;
- mid.innerHTML=filt==='trash'?'':(filt==='all'?`<div class="apps">${['docs','sheets','slides','notes','agenda'].map(k=>`<button class="app" data-k="${k}" style="background:${KINDS[k].color}"><svg class="pic" viewBox="0 0 112 112" aria-hidden="true">${PIC[k]}</svg><div class="tx"><b>${k==='agenda'?'Agenda':KINDS[k].name}</b><span>${DESC[k]}</span></div></button>`).join('')}</div>`:'')+`<h2>Plantillas</h2><div class="tpl">${(filt==='all'?['docs','sheets','slides']:[filt]).flatMap(k=>KINDS[k].templates.map((t,i)=>filt==='all'&&!i?'':tp(k,t,i))).join('')}</div>`;
+ mid.innerHTML=filt==='trash'?'':(filt==='all'?`<div class="apps">${['docs','sheets','slides','notes','agenda'].map(k=>`<button class="app" data-k="${k}" style="background:${KINDS[k].color}"><svg class="pic" viewBox="0 0 112 112" aria-hidden="true">${PIC[k]}</svg><div class="tx"><b>${k==='agenda'?'Agenda':KINDS[k].name}</b><span>${DESC[k]}</span></div></button>`).join('')}</div>`:'')+(filt!=='all'&&!KINDS[filt].templates.length?'':`<h2>Plantillas</h2><div class="tpl">${(filt==='all'?['docs','sheets','slides']:[filt]).flatMap(k=>KINDS[k].templates.map((t,i)=>filt==='all'&&!i?'':tp(k,t,i))).join('')}</div>`);
  $$('[data-k]',mid).forEach(b=>b.onclick=()=>b.dataset.k==='agenda'?openAgenda():newFile(b.dataset.k,+b.dataset.t||0));
  $('.lh',h).textContent=filt==='trash'?'':'Archivos recientes';renderList()}
 function renderList(){const h=$('.home');if(!h)return;const tr=filt==='trash',n=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),L=Store.list(tr).filter(m=>(tr||filt==='all'||m.kind===filt)&&n(m.name).includes(n(q))),ls=$('.ls',h);
- if(!L.length){ls.innerHTML=`<div class="empty"><p>${q?'Ningún archivo coincide con la búsqueda.':tr?'La papelera está vacía.':'Todavía no tienes archivos. Elige una app de arriba, empieza con una plantilla o arrastra aquí un archivo de Word, Excel o PowerPoint.'}</p></div>`}
+ if(!L.length){ls.innerHTML=`<div class="empty"><p>${q?'Ningún archivo coincide con la búsqueda.':tr?'La papelera está vacía.':filt==='pdf'?'Todavía no tienes archivos PDF. Pulsa Abrir archivo o arrastra uno aquí.':'Todavía no tienes archivos. Elige una app de arriba, empieza con una plantilla o arrastra aquí un archivo de Word, Excel, PowerPoint o PDF.'}</p></div>`}
  else{const u=el('<ul class="files"></ul>');for(const m of L){const K=KINDS[m.kind];if(!K)continue;const li=el(`<li><button class="op"><span style="color:${K.color};flex:none">${ic(K.icon)}</span><span></span></button><time></time><button class="ib" aria-label="Opciones">${ic('more')}</button></li>`);$('.op span:last-child',li).textContent=m.name;$('time',li).textContent=ago(m.updated);
   $('.op',li).onclick=()=>tr?toast('Restaura el archivo para abrirlo'):openFile(m.id);
   const more=e=>{e.preventDefault();menu(e.type==='contextmenu'?{x:e.clientX,y:e.clientY}:e.currentTarget,tr?[{t:'Restaurar',ic:'restore',fn:()=>Store.touch(m.id,{trash:0})},{t:'Eliminar para siempre',ic:'trash',fn:async()=>{if(await confirmBox('Eliminar para siempre',`«${m.name}» no se podrá recuperar.`))Store.purge(m.id)}}]:
@@ -39,4 +39,6 @@ function renderList(){const h=$('.home');if(!h)return;const tr=filt==='trash',n=
 async function backup(){const out={smartOffice:1,files:[]};let miss=0;for(const m of Store.metas.values())if(!m.gone&&!m.trash)try{out.files.push({kind:m.kind,name:m.name,body:await Store.getBody(m.id)})}catch{miss++}
  if(!out.files.length)return toast('Aún no hay archivos que respaldar');await download(`Respaldo Smart Office ${isoDay()}.json`,JSON.stringify(out));if(miss)toast(`${miss} archivos no se incluyeron porque aún no se han descargado de la nube`)}
 Store.subs.add(()=>{if(!SO.cur&&!$('.ov'))renderList()});
-(async()=>{await Store.open();await route();Store.connect()})()}
+(async()=>{await Store.open();await route();Store.connect();
+ // archivos abiertos desde Windows con «Abrir con Smart Office»
+ window.launchQueue?.setConsumer(async p=>{if(p.files?.length)importFiles(await Promise.all(p.files.map(h=>h.getFile())))})})()}
